@@ -1,0 +1,1102 @@
+```html
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMAL CENTRE — Smart Medical & Clinic Management System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Arabic (covers both Arabic and Kurdish Sorani scripts cleanly) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Arabic', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#060a14',
+            obsidian: '#0c1324',
+            carddark: '#10192e',
+            cyanGlow: '#00f5d4',
+            violetGlow: '#9d4edd',
+            electricBlue: '#3b82f6',
+          },
+          boxShadow: {
+            'cyan-glow': '0 0 25px rgba(0, 245, 212, 0.25)',
+            'violet-glow': '0 0 25px rgba(157, 78, 221, 0.28)',
+            'card-glow': '0 10px 40px -10px rgba(0, 0, 0, 0.7)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #090814;
+      --bg-secondary: #121026;
+      --cyan-neon: #22d3ee;
+      --violet-neon: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: #f4f3ff;
+      font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(139, 92, 246, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 86% 22%, rgba(99, 102, 241, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 50% 88%, rgba(34, 211, 238, 0.08) 0%, transparent 50%);
+    }
+
+    /* Glassmorphism panels inspired by dark violet/indigo medical UI */
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(24, 21, 48, 0.88), rgba(13, 12, 29, 0.94));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(167, 139, 250, 0.16);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(167, 139, 250, 0.36);
+      box-shadow: 0 14px 36px -10px rgba(124, 58, 237, 0.22);
+    }
+
+    .violet-hero-banner {
+      background: linear-gradient(125deg, #6d28d9 0%, #7c3aed 48%, #4f46e5 100%);
+      box-shadow: 0 16px 40px -12px rgba(109, 40, 217, 0.55);
+      border: 1px solid rgba(221, 214, 254, 0.28);
+    }
+
+    .shining-border {
+      position: relative;
+    }
+    .shining-border::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.65), rgba(34, 211, 238, 0.45), rgba(129, 140, 248, 0.5));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Animated Intro Screen */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #1c1442 0%, #070611 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s;
+    }
+
+    #intro-screen.hidden-intro {
+      opacity: 0;
+      transform: scale(1.05);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.04); }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    @keyframes ecgDraw {
+      0% { stroke-dashoffset: 600; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes fadeUpIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-float {
+      animation: floatLogo 3.4s ease-in-out infinite;
+    }
+
+    .pulse-ring {
+      animation: pulseRing 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .ecg-line {
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      animation: ecgDraw 2.2s ease-out forwards;
+    }
+
+    .view-enter {
+      animation: fadeUpIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090814;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #8b5cf6, #22d3ee);
+      border-radius: 999px;
+    }
+
+    /* Glowing Violet & Cyan Button */
+    .btn-neon-primary {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 55%, #22d3ee 100%);
+      color: #ffffff;
+      font-weight: 700;
+      transition: all 0.25s ease;
+      box-shadow: 0 0 22px rgba(139, 92, 246, 0.45);
+    }
+    .btn-neon-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(139, 92, 246, 0.72);
+      filter: brightness(1.06);
+    }
+    .btn-neon-primary:active {
+      transform: translateY(0);
+    }
+
+    /* Form Controls */
+    .clinic-input {
+      background: rgba(9, 8, 22, 0.85);
+      border: 1px solid rgba(167, 139, 250, 0.24);
+      color: #f8fafc;
+      border-radius: 0.75rem;
+      transition: all 0.2s ease;
+    }
+    .clinic-input:focus {
+      outline: none;
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+    }
+
+    /* Print styling for records */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: fixed;
+        inset: 0;
+        background: white !important;
+        color: black !important;
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-violet-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 ltr:right-5 rtl:left-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ========================================================= -->
+  <!-- 1. ANIMATED SPLASH INTRO SCREEN WITH CUTE LOGO & SOUNDS -->
+  <!-- ========================================================= -->
+  <div id="intro-screen">
+    <div class="relative flex flex-col items-center text-center px-6 max-w-xl">
+      <div class="absolute w-44 h-44 rounded-full border border-violet-400/40 pulse-ring pointer-events-none"></div>
+      <div class="absolute w-44 h-44 rounded-full border border-cyan-400/35 pulse-ring pointer-events-none" style="animation-delay: 0.9s;"></div>
+
+      <!-- Cute Smiling Heart-Cross Mascot Logo SVG -->
+      <div class="animate-float mb-5 relative">
+        <svg class="w-28 h-28 drop-shadow-[0_0_28px_rgba(139,92,246,0.75)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="amalIntroGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a78bfa"/>
+              <stop offset="50%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 104C60 104 16 76 16 43C16 27 28.5 15 43.5 15C52 15 57.5 19.5 60 24.5C62.5 19.5 68 15 76.5 15C91.5 15 104 27 104 43C104 76 60 104 60 104Z" fill="url(#amalIntroGrad)"/>
+          <circle cx="42" cy="53" r="4.5" fill="#090814"/>
+          <circle cx="78" cy="53" r="4.5" fill="#090814"/>
+          <ellipse cx="34" cy="60" rx="5" ry="3" fill="#f472b6" opacity="0.65"/>
+          <ellipse cx="86" cy="60" rx="5" ry="3" fill="#f472b6" opacity="0.65"/>
+          <path d="M51 62C54 67 66 67 69 62" stroke="#090814" stroke-width="3.6" stroke-linecap="round"/>
+          <rect x="56" y="24" width="8" height="18" rx="4" fill="#FFFFFF"/>
+          <rect x="51" y="29" width="18" height="8" rx="4" fill="#FFFFFF"/>
+        </svg>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-violet-300 via-indigo-200 to-cyan-300 bg-clip-text text-transparent mb-2">
+        AMAL CENTRE
+      </h1>
+      <p id="intro-subtitle" class="text-slate-300 text-sm sm:text-base font-medium mb-5" data-i18n="introSubtitle">
+        Smart Medical Clinic, Live Appointment Timeline & Electronic Care System
+      </p>
+
+      <!-- Animated ECG Pulse Line -->
+      <svg class="w-72 h-12 mb-6" viewBox="0 0 300 60" fill="none">
+        <path class="ecg-line" d="M0 32 L65 32 L82 32 L92 12 L106 50 L120 6 L134 44 L146 32 L300 32" stroke="url(#ecgGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs>
+          <linearGradient id="ecgGrad" x1="0" y1="0" x2="300" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#a78bfa"/>
+            <stop offset="50%" stop-color="#22d3ee"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Language Picker Right on Intro -->
+      <div class="flex items-center gap-2 mb-6 bg-white/5 p-1.5 rounded-2xl border border-white/10">
+        <button onclick="setLanguage('en')" class="lang-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer" data-lang="en">English</button>
+        <button onclick="setLanguage('ku')" class="lang-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer" data-lang="ku">کوردی</button>
+        <button onclick="setLanguage('ar')" class="lang-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer" data-lang="ar">العربية</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="enterClinicSystem()" class="btn-neon-primary px-8 py-3.5 rounded-2xl text-sm sm:text-base tracking-wide cursor-pointer">
+          <span data-i18n="enterBtn">Enter Amal Centre</span> →
+        </button>
+        <button onclick="enterClinicSystem(); openLoginModal();" class="px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/15 border border-violet-300/30 text-violet-200 transition cursor-pointer" data-i18n="staffLoginBtn">
+          Staff / Admin Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. PERMISSION-GATED BACKGROUND WHATSAPP SMS MONITOR -->
+  <!-- ========================================================= -->
+  <div id="whatsapp-bg-widget" class="hidden fixed bottom-4 ltr:left-4 rtl:right-4 z-40 max-w-sm w-[calc(100%-2rem)] sm:w-96">
+    <div class="glass-panel shining-border rounded-2xl overflow-hidden shadow-2xl border border-emerald-400/35">
+      <div onclick="toggleWhatsappDrawer()" class="px-4 py-2.5 bg-gradient-to-r from-violet-950/95 via-indigo-950/95 to-slate-950/95 flex items-center justify-between cursor-pointer select-none">
+        <div class="flex items-center gap-2">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+          </span>
+          <span class="text-xs font-extrabold text-emerald-300 tracking-wide" data-i18n="waWidgetTitle">WhatsApp SMS Background</span>
+          <span id="wa-log-count" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">0</span>
+        </div>
+        <span id="wa-drawer-chevron" class="text-xs text-slate-300">▲</span>
+      </div>
+
+      <div id="wa-drawer-body" class="hidden max-h-72 overflow-y-auto p-3 space-y-2.5 bg-[#0a0918]/95">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pb-1 border-b border-white/10">
+          <span data-i18n="waAutoNote">Sends SMS via WhatsApp when accepted (skips if none)</span>
+          <button onclick="clearWhatsappLogs()" class="text-rose-300 hover:underline font-semibold cursor-pointer" data-i18n="waClearBtn">Clear</button>
+        </div>
+        <div id="wa-logs-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. MAIN APPLICATION SHELL (CLEAN STARTING HUB & WORKSPACE) -->
+  <!-- ========================================================= -->
+  <div class="flex flex-1 min-h-screen relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR NAVIGATION (Shown cleanly in Workspace / Mobile Drawer) -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 inset-y-0 ltr:left-0 rtl:right-0 z-40 w-72 bg-[#0d0b1e]/95 backdrop-blur-2xl border-e border-violet-400/15 flex flex-col justify-between transition-transform duration-300 ltr:-translate-x-full rtl:translate-x-full lg:ltr:translate-x-0 lg:rtl:translate-x-0">
+      <div>
+        <!-- Brand Header with Cute Mascot Logo -->
+        <div class="p-5 border-b border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-3.5 cursor-pointer" onclick="switchView(currentUser ? 'dashboard' : 'home')">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500/30 to-cyan-400/20 border border-violet-300/35 flex items-center justify-center shrink-0">
+              <svg class="w-9 h-9" viewBox="0 0 120 120" fill="none">
+                <defs>
+                  <linearGradient id="amalSideGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#a78bfa"/>
+                    <stop offset="100%" stop-color="#22d3ee"/>
+                  </linearGradient>
+                </defs>
+                <path d="M60 102C60 102 18 76 18 44C18 28.5 30.2 17 44.5 17C52.6 17 57.5 21 60 25.5C62.5 21 67.4 17 75.5 17C89.8 17 102 28.5 102 44C102 76 60 102 60 102Z" fill="url(#amalSideGrad)"/>
+                <rect x="56" y="25" width="8" height="18" rx="4" fill="#FFFFFF"/>
+                <rect x="51" y="30" width="18" height="8" rx="4" fill="#FFFFFF"/>
+                <circle cx="44" cy="54" r="4.5" fill="#090814"/>
+                <circle cx="76" cy="54" r="4.5" fill="#090814"/>
+                <path d="M51 62C53.5 66.5 66.5 66.5 69 62" stroke="#090814" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-violet-200 to-cyan-300 bg-clip-text text-transparent block">AMAL CENTRE</span>
+              <span class="text-[11px] text-slate-400 font-medium" data-i18n="clinicTagline">Clinic & Dialysis Hub</span>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+        </div>
+
+        <!-- Clinic Live Open/Closed Pill -->
+        <div class="px-5 pt-4">
+          <div id="sidebar-status-box" class="px-3.5 py-2.5 rounded-2xl border flex items-center justify-between text-xs font-semibold">
+            <span data-i18n="clinicStatusLabel">Clinic Status:</span>
+            <span id="sidebar-status-badge" class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full"></span>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="p-4 space-y-1.5">
+          <!-- Starting Hub (Public) -->
+          <button onclick="switchView('home')" id="nav-home" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center">🏠</span>
+              <span data-i18n="navStartingHub">Starting Screen</span>
+            </span>
+          </button>
+
+          <!-- Patient Booking (Public) -->
+          <button onclick="switchView('booking')" id="nav-booking" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-cyan-400/15 text-cyan-300 flex items-center justify-center">📅</span>
+              <span data-i18n="navBooking">Book Appointment</span>
+            </span>
+          </button>
+
+          <!-- Dashboard (Staff/Admin) -->
+          <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn hidden w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center">📊</span>
+              <span data-i18n="navDashboard">Dashboard</span>
+            </span>
+          </button>
+
+          <!-- Doctor Appointment Queue (Doctor-only & Admin) -->
+          <button onclick="switchView('doctor-queue')" id="nav-doctor-queue" class="nav-btn hidden w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center">🩺</span>
+              <span data-i18n="navDoctorAppointments">Doctor Queue</span>
+            </span>
+            <span id="pending-count-pill" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/30">0</span>
+          </button>
+
+          <!-- Patients & Reservations -->
+          <button onclick="switchView('patients')" id="nav-patients" class="nav-btn hidden w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center">👥</span>
+              <span data-i18n="navPatients">Patients & Reservations</span>
+            </span>
+          </button>
+
+          <!-- Staff & Sessions -->
+          <button onclick="switchView('sessions')" id="nav-sessions" class="nav-btn hidden w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-pink-500/15 text-pink-300 flex items-center justify-center">💉</span>
+              <span data-i18n="navSessions">Staff & Sessions</span>
+            </span>
+          </button>
+
+          <!-- Records -->
+          <button onclick="switchView('records')" id="nav-records" class="nav-btn hidden w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer">
+            <span class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-300 flex items-center justify-center">🗂️</span>
+              <span data-i18n="navRecords">Records</span>
+            </span>
+          </button>
+
+          <!-- Admin Control Panel -->
+          <button onclick="switchView('admin')" id="nav-admin" class="nav-btn hidden w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all mt-2 border border-amber-400/30 bg-amber-500/10 cursor-pointer">
+            <span class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center">🛡️</span>
+              <span data-i18n="navAdminControl">Admin Control</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Current User Session Card in Sidebar Footer -->
+      <div class="p-4 border-t border-white/10 bg-black/35 space-y-2.5">
+        <div id="doctor-self-duty-bar" class="hidden p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+          <div class="text-[11px]">
+            <span class="text-slate-400 block" data-i18n="myDutyStatusLabel">My Duty Status:</span>
+            <span id="my-duty-status-text" class="font-extrabold text-emerald-300">On Duty</span>
+          </div>
+          <button id="my-duty-toggle-btn" onclick="toggleSelfDoctorDuty()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer">
+            Clock Out
+          </button>
+        </div>
+
+        <div id="sidebar-user-card" class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="user-avatar" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-500 to-cyan-400 text-white font-extrabold flex items-center justify-center text-sm shrink-0">
+              P
+            </div>
+            <div class="truncate">
+              <p id="user-display-name" class="text-xs font-bold text-white truncate">Patient Visitor</p>
+              <p id="user-display-role" class="text-[11px] text-violet-300 truncate">Public Access</p>
+            </div>
+          </div>
+          <button id="auth-action-btn" onclick="openLoginModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-500/20 text-violet-200 border border-violet-400/35 hover:bg-violet-500/30 transition shrink-0 cursor-pointer" data-i18n="staffLoginBtn">
+            Staff Login
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- 4. MAIN CONTENT AREA -->
+    <!-- ========================================================= -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP BAR (Clean date + title, no "System Active" badge) -->
+      <header class="sticky top-0 z-20 bg-[#0c0a1d]/85 backdrop-blur-xl border-b border-violet-400/15 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <div>
+            <p id="header-date" class="text-[11px] text-violet-300 font-medium">Dec 6, 2026</p>
+            <h2 id="page-title" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Amal Centre</h2>
+          </div>
+        </div>
+
+        <!-- Right Controls: Sound, Intro Replay, 3-Language Switcher, Quick Login -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button onclick="toggleSound()" id="sound-toggle-btn" title="Toggle Sound Effects" class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-violet-200 hover:bg-violet-500/20 transition text-sm cursor-pointer">
+            🔊
+          </button>
+          <button onclick="replayIntro()" title="Replay Animated Intro" class="hidden sm:inline-flex p-2.5 rounded-xl bg-white/5 border border-white/10 text-cyan-300 hover:bg-cyan-400/15 transition text-sm cursor-pointer">
+            ✨
+          </button>
+
+          <div class="flex items-center bg-black/45 p-1 rounded-xl border border-white/10">
+            <button onclick="setLanguage('en')" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer" data-lang="en">EN</button>
+            <button onclick="setLanguage('ku')" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer" data-lang="ku">کوردی</button>
+            <button onclick="setLanguage('ar')" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer" data-lang="ar">عربي</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ======================================================= -->
+      <!-- VIEW 0: CLEAN, UN-MIXED STARTING SCREEN (LANDING HUB) -->
+      <!-- ======================================================= -->
+      <main id="view-home" class="view-section p-4 sm:p-8 max-w-5xl w-full mx-auto space-y-6 view-enter">
+        <!-- Vibrant Violet/Indigo Welcome Banner -->
+        <div class="violet-hero-banner rounded-3xl p-6 sm:p-9 relative overflow-hidden">
+          <div class="absolute -right-14 -top-14 w-64 h-64 bg-white/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-xl">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold tracking-wide" data-i18n="welcomeBadge">
+                WELCOME TO AMAL CENTRE
+              </span>
+              <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight" data-i18n="homeHeroTitle">
+                Compassionate Care & Smart Clinic Scheduling
+              </h1>
+              <p class="text-violet-100/90 text-sm sm:text-base leading-relaxed" data-i18n="homeHeroDesc">
+                Choose your desired hour and minute for a medical visit, or sign in to the staff workspace.
+              </p>
+            </div>
+
+            <!-- Live Open / Closed Status Box -->
+            <div id="home-status-card" class="p-4 sm:p-5 rounded-2xl bg-black/30 border border-white/20 backdrop-blur-md min-w-[210px] text-center shrink-0">
+              <p class="text-[11px] uppercase tracking-wider text-violet-200 font-semibold mb-1" data-i18n="currentClinicState">Clinic Status</p>
+              <div id="home-status-text" class="text-2xl font-black tracking-wide mb-1">OPEN</div>
+              <p class="text-xs text-violet-100/80">08:00 AM — 08:00 PM</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Clean Action Cards (No Clutter / No Mixed Tools) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Primary Action: Book Appointment -->
+          <div class="glass-panel shining-border rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-5">
+            <div class="space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-400/35 text-violet-300 flex items-center justify-center text-2xl">
+                🕒
+              </div>
+              <h2 class="text-xl font-extrabold text-white" data-i18n="startBookCardTitle">Book an Appointment</h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" data-i18n="startBookCardDesc">
+                View the live timeline to see booked vs. available times, or pick your exact desired hour and minute.
+              </p>
+            </div>
+            <button onclick="switchView('booking')" class="btn-neon-primary w-full py-3.5 rounded-2xl text-sm cursor-pointer">
+              <span data-i18n="startBookCardBtn">Go to Appointment Booking</span> →
+            </button>
+          </div>
+
+          <!-- Secondary Action: Staff & Admin Portal -->
+          <div class="glass-panel rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-5">
+            <div class="space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center text-2xl">
+                🔐
+              </div>
+              <h2 class="text-xl font-extrabold text-white" data-i18n="startStaffCardTitle">Doctor & Admin Portal</h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" data-i18n="startStaffCardDesc">
+                Doctors review pending appointments, accept/reject requests, and manage duty status; Admin controls accounts, permissions, and clinic status.
+              </p>
+            </div>
+            <button onclick="currentUser ? switchView('dashboard') : openLoginModal()" class="w-full py-3.5 rounded-2xl text-sm font-bold bg-white/10 hover:bg-violet-500/25 border border-violet-300/30 text-white transition cursor-pointer">
+              <span data-i18n="startStaffCardBtn">Open Staff & Admin Login</span>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- VIEW 1: PATIENT BOOKING, LIVE TIMELINE & CUSTOM TIME -->
+      <!-- ======================================================= -->
+      <main id="view-booking" class="view-section hidden p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 view-enter">
+
+        <div class="violet-hero-banner rounded-3xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h1 class="text-2xl sm:text-3xl font-black text-white" data-i18n="bookingHeroTitle">Reserve Your Medical Appointment</h1>
+            <p class="text-violet-100/90 text-xs sm:text-sm" data-i18n="bookingHeroDesc">
+              See booked slots on the live timeline or choose your exact hour & minute. Booked requests go privately to the doctor.
+            </p>
+          </div>
+          <div id="hero-clinic-status-card" class="px-5 py-3 rounded-2xl bg-black/30 border border-white/20 text-center shrink-0">
+            <span class="text-[11px] uppercase tracking-wider text-violet-200 block" data-i18n="currentClinicState">Clinic Status</span>
+            <span id="hero-status-text" class="text-xl font-black">OPEN</span>
+          </div>
+        </div>
+
+        <!-- Closed Clinic Banner -->
+        <div id="clinic-closed-alert" class="hidden p-5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 flex items-center gap-4">
+          <span class="text-3xl">🚫</span>
+          <div>
+            <h3 class="font-bold text-base text-rose-100" data-i18n="closedAlertTitle">The Clinic is Currently Closed</h3>
+            <p class="text-xs sm:text-sm text-rose-200/80" data-i18n="closedAlertDesc">Admin has set the clinic to CLOSED. New online appointments are paused.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          <!-- LEFT: LIVE TIMELINE + CUSTOM HOUR & MINUTE PICKER (7 cols) -->
+          <div class="lg:col-span-7 glass-panel shining-border rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                  <span>🕒</span>
+                  <span data-i18n="timelineTitle">Live Appointment Timeline</span>
+                </h3>
+                <p class="text-xs text-slate-400" data-i18n="timelineSubtitle">Booked times are shown below; pick a slot or set your exact hour & minute</p>
+              </div>
+              <input type="date" id="booking-date-picker" onchange="renderTimeline()" class="clinic-input px-3.5 py-2 text-sm font-semibold" />
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
+              <span class="flex items-center gap-1.5 text-emerald-300">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>
+                <span data-i18n="slotAvailable">Available</span>
+              </span>
+              <span class="flex items-center gap-1.5 text-violet-300">
+                <span class="w-3 h-3 rounded-full bg-violet-400 inline-block"></span>
+                <span data-i18n="slotSelected">Selected</span>
+              </span>
+              <span class="flex items-center gap-1.5 text-rose-300">
+                <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                <span data-i18n="slotBooked">Booked</span>
+              </span>
+            </div>
+
+            <!-- Timeline Grid -->
+            <div id="timeline-slots-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+
+            <!-- Custom Desired Time Picker (Hour + Minute + AM/PM) -->
+            <div class="p-4 rounded-2xl bg-violet-950/35 border border-violet-400/30 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-extrabold text-violet-200 flex items-center gap-1.5">
+                    <span>⏱️</span>
+                    <span data-i18n="customTimeTitle">Or Choose Your Exact Desired Time (Hour & Minute)</span>
+                  </h4>
+                  <p class="text-[11px] text-slate-400" data-i18n="customTimeDesc">Set any hour (01–12), minute (00–59), and AM/PM — we check if it conflicts with booked appointments.</p>
+                </div>
+                <span id="custom-time-status" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-300">Ready</span>
+              </div>
+
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 items-end">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-300 mb-1" data-i18n="hourLabel">Hour</label>
+                  <select id="custom-hour" onchange="applyCustomDesiredTime()" class="clinic-input w-full px-3 py-2 text-sm font-bold">
+                    <option value="01">01</option><option value="02">02</option><option value="03">03</option>
+                    <option value="04">04</option><option value="05">05</option><option value="06">06</option>
+                    <option value="07">07</option><option value="08" selected>08</option><option value="09">09</option>
+                    <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-300 mb-1" data-i18n="minuteLabel">Minute</label>
+                  <select id="custom-minute" onchange="applyCustomDesiredTime()" class="clinic-input w-full px-3 py-2 text-sm font-bold">
+                    <option value="00" selected>00</option><option value="05">05</option><option value="10">10</option>
+                    <option value="15">15</option><option value="20">20</option><option value="25">25</option>
+                    <option value="30">30</option><option value="35">35</option><option value="40">40</option>
+                    <option value="45">45</option><option value="50">50</option><option value="55">55</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-300 mb-1">AM / PM</label>
+                  <select id="custom-ampm" onchange="applyCustomDesiredTime()" class="clinic-input w-full px-3 py-2 text-sm font-bold">
+                    <option value="AM" selected>AM</option>
+                    <option value="PM">PM</option>
+                  </select>
+                </div>
+
+                <button type="button" onclick="applyCustomDesiredTime(true)" class="col-span-3 sm:col-span-1 py-2 px-3 rounded-xl bg-violet-500/25 hover:bg-violet-500/40 border border-violet-300/40 text-violet-100 font-bold text-xs transition cursor-pointer" data-i18n="useCustomTimeBtn">
+                  Set Time
+                </button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-black/30 border border-white/10 flex items-center gap-3 text-xs text-slate-300">
+              <span class="text-lg">🛡️</span>
+              <p data-i18n="privacyNotice">Privacy Protected: Booked slots only show as "Booked" publicly. Your details go privately to the Doctor.</p>
+            </div>
+          </div>
+
+          <!-- RIGHT: PATIENT BOOKING FORM (5 cols) -->
+          <div class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="border-b border-white/10 pb-3">
+              <h3 class="text-lg font-extrabold text-white" data-i18n="formTitle">Patient Details</h3>
+              <p class="text-xs text-slate-400" data-i18n="formSubtitle">Complete required fields (*). Blood type is optional.</p>
+            </div>
+
+            <form id="patient-booking-form" onsubmit="submitPatientBooking(event)" class="space-y-3.5">
+              <div class="p-3 rounded-2xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-between">
+                <span class="text-xs font-semibold text-violet-200" data-i18n="selectedSlotLabel">Chosen Time:</span>
+                <span id="selected-slot-summary" class="text-xs font-extrabold text-cyan-300">None selected</span>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1"><span data-i18n="labelFullName">Full Name</span> *</label>
+                <input type="text" id="book-name" required placeholder="e.g. Azad Karim Ali" class="clinic-input w-full px-3.5 py-2.5 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1"><span data-i18n="labelPhone">Phone Number (WhatsApp)</span> *</label>
+                <input type="tel" id="book-phone" required placeholder="e.g. +964 750 123 4567" class="clinic-input w-full px-3.5 py-2.5 text-sm" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1"><span data-i18n="labelAge">Age</span> *</label>
+                  <input type="number" id="book-age" min="1" max="120" required placeholder="32" class="clinic-input w-full px-3.5 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1"><span data-i18n="labelGender">Gender</span> *</label>
+                  <select id="book-gender" required class="clinic-input w-full px-3.5 py-2.5 text-sm">
+                    <option value="Male" data-i18n="genderMale">Male</option>
+                    <option value="Female" data-i18n="genderFemale">Female</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">
+                    <span data-i18n="labelBloodType">Blood Type</span>
+                    <span class="text-violet-300 font-normal" data-i18n="optionalTag">(Optional)</span>
+                  </label>
+                  <select id="book-blood" class="clinic-input w-full px-3.5 py-2.5 text-sm">
+                    <option value="" data-i18n="bloodUnknown">-- Optional --</option>
+                    <option value="A+">A+</option><option value="A-">A-</option>
+                    <option value="B+">B+</option><option value="B-">B-</option>
+                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                    <option value="O+">O+</option><option value="O-">O-</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="labelDepartment">Department</label>
+                  <select id="book-dept" class="clinic-input w-full px-3.5 py-2.5 text-sm">
+                    <option value="General Clinic" data-i18n="deptGeneral">General Clinic</option>
+                    <option value="Dialysis Unit" data-i18n="deptDialysis">Dialysis Unit</option>
+                    <option value="Cardiology" data-i18n="deptCardio">Cardiology</option>
+                    <option value="Lab & Checkup" data-i18n="deptLab">Lab & Checkup</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="labelNotes">Notes</label>
+                <textarea id="book-notes" rows="2" placeholder="Symptoms or reason..." class="clinic-input w-full px-3.5 py-2 text-sm"></textarea>
+              </div>
+
+              <button type="submit" id="submit-booking-btn" class="btn-neon-primary w-full py-3.5 rounded-2xl text-sm cursor-pointer" data-i18n="confirmBookingBtn">
+                Confirm Appointment
+              </button>
+            </form>
+          </div>
+        </div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- VIEW 2: DASHBOARD (DARK PURPLE/INDIGO LAYOUT INSPIRED) -->
+      <!-- ======================================================= -->
+      <main id="view-dashboard" class="view-section hidden p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 view-enter">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left / Main Dashboard Column (8 cols) -->
+          <div class="lg:col-span-8 space-y-6">
+            <!-- Purple Welcome Banner -->
+            <div class="violet-hero-banner rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-violet-200 font-bold" data-i18n="welcomeBannerSmall">AMAL CENTRE WORKSPACE</p>
+                <h2 class="text-2xl font-black text-white mt-0.5">
+                  <span data-i18n="welcomeBackPrefix">Welcome back,</span> <span id="dash-user-name">Doctor</span> 👋
+                </h2>
+                <p class="text-xs sm:text-sm text-violet-100/90 mt-1" data-i18n="welcomeBannerDesc">
+                  Clinic overview, pending doctor approvals, and active duty status.
+                </p>
+              </div>
+              <button onclick="switchView('booking')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition cursor-pointer shrink-0">
+                + New Booking
+              </button>
+            </div>
+
+            <!-- Stats & Duty Overview Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="glass-panel rounded-2xl p-5">
+                <p class="text-xs text-slate-400 font-semibold" data-i18n="statPendingTitle">Pending Queue</p>
+                <p id="stat-pending" class="text-3xl font-black text-amber-300 my-1">0</p>
+                <p class="text-[11px] text-slate-400" data-i18n="statPendingSub">For doctor review</p>
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5">
+                <p class="text-xs text-slate-400 font-semibold" data-i18n="statConfirmedTitle">Accepted Visits</p>
+                <p id="stat-confirmed" class="text-3xl font-black text-emerald-300 my-1">0</p>
+                <p class="text-[11px] text-slate-400" data-i18n="statConfirmedSub">WhatsApp SMS checked</p>
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5">
+                <p class="text-xs text-slate-400 font-semibold" data-i18n="statSessionsTitle">Recorded Sessions</p>
+                <p id="stat-sessions" class="text-3xl font-black text-violet-300 my-1">0</p>
+                <p class="text-[11px] text-slate-400" data-i18n="statSessionsSub">In electronic records</p>
+              </div>
+            </div>
+
+            <!-- Monthly Appointments & Sessions Analytics Bars -->
+            <div class="glass-panel rounded-3xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-base font-extrabold text-white" data-i18n="analyticsTitle">Clinic Activity Analytics</h3>
+                  <p class="text-xs text-slate-400" data-i18n="analyticsSub">Appointments & completed sessions overview</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-200 border border-violet-400/30">Live</span>
+              </div>
+              <div id="dashboard-bars" class="grid grid-cols-6 sm:grid-cols-12 gap-2 items-end h-36 pt-4"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Quick To-Do / Duty Summary & Upcoming Appointments (4 cols) -->
+          <div class="lg:col-span-4 space-y-6">
+            <div class="glass-panel rounded-3xl p-5 space-y-3">
+              <h3 class="text-sm font-extrabold text-white flex items-center justify-between">
+                <span data-i18n="dutySummaryTitle">Doctors On Duty</span>
+                <span id="dash-onduty-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300">0</span>
+              </h3>
+              <div id="dash-duty-list" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-5 space-y-3">
+              <h3 class="text-sm font-extrabold text-white" data-i18n="upcomingAppointmentsTitle">Recent Appointments</h3>
+              <div id="dash-upcoming-list" class="space-y-2.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- VIEW 3: DOCTOR-ONLY PENDING APPOINTMENT QUEUE -->
+      <!-- ======================================================= -->
+      <main id="view-doctor-queue" class="view-section hidden p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 view-enter">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-white" data-i18n="doctorQueueTitle">Doctor Appointment Queue</h2>
+            <p class="text-xs sm:text-sm text-slate-400" data-i18n="doctorQueueSubtitle">Accepting removes the appointment from this screen and checks WhatsApp in the background.</p>
+          </div>
+          <span class="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-bold">
+            🩺 <span data-i18n="pendingQueueBadge">Pending Approval</span>
+          </span>
+        </div>
+
+        <div id="doctor-appointments-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- VIEW 4: PATIENTS & RESERVATIONS DIRECTORY -->
+      <!-- ======================================================= -->
+      <main id="view-patients" class="view-section hidden p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 view-enter">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-white" data-i18n="patientsDirTitle">Patients & Reservations</h2>
+            <p class="text-xs sm:text-sm text-slate-400" data-i18n="patientsDirSub">Registered patients, optional blood type, and reservation status.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input type="text" id="patient-search-input" oninput="renderPatientsTable()" placeholder="Search name or phone..." class="clinic-input px-4 py-2 text-sm w-60" />
+            <button onclick="openAddPatientModal()" class="btn-neon-primary px-4 py-2.5 rounded-xl text-xs cursor-pointer" data-i18n="addPatientBtn">+ Add Patient</button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start">
+              <thead class="bg-white/5 text-xs uppercase text-slate-400 border-b border-white/10">
+                <tr>
+                  <th class="px-5 py-3.5 text-start" data-i18n="thPatient">Full Name</th>
+                  <th class="px-5 py-3.5 text-start" data-i18n="thPhone">Phone</th>
+                  <th class="px-5 py-3.5 text-start" data-i18n="thAgeGender">Age / Gender</th>
+                  <th class="px-5 py-3.5 text-start" data-i18n="thBlood">Blood Type</th>
+                  <th class="px-5 py-3.5 text-start" data-i18n="thDateTime">Date & Time</th>
+                  <th class="px-5 py-3.5 text-start" data-i18n="thStatus">Status</th>
+                  <th class="px-5 py-3.5 text-end" data-i18n="thActions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="patients-table-body" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- VIEW 5: STAFF & SESSIONS -->
+      <!-- ======================================================= -->
+      <main id="view-sessions" class="view-section hidden p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 view-enter">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 glass-panel shining-border rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <span>💉</span>
+              <span data-i18n="logSessionTitle">Record Clinical / Dialysis Session</span>
+            </h3>
+            <form onsubmit="submitSessionRecord(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="selectPatientLabel">Select Patient</label>
+                <select id="session-patient-select" required class="clinic-input w-full px-3.5 py-2.5 text-sm"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="sessionTypeLabel">Session Type</label>
+                  <select id="session-type" class="clinic-input w-full px-3.5 py-2.5 text-sm">
+                    <option value="Dialysis Session">Dialysis Session</option>
+                    <option value="General Checkup">General Checkup</option>
+                    <option value="Cardiology Consultation">Cardiology Consultation</option>
+                    <option value="Lab & Diagnostics">Lab & Diagnostics</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="bpVitalsLabel">BP / Vitals</label>
+                  <input type="text" id="session-vitals" placeholder="120/80 mmHg" required class="clinic-input w-full px-3.5 py-2.5 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="clinicalNotesLabel">Session Notes & Outcome</label>
+                <textarea id="session-notes" rows="3" required placeholder="Treatment notes, fluid removal, observations..." class="clinic-input w-full px-3.5 py-2 text-sm"></textarea>
+              </div>
+              <button type="submit" class="btn-neon-primary w-full py-3 rounded-2xl text-sm cursor-pointer" data-i18n="saveSessionBtn">
+                Save to Electronic Records
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <span>⏱️</span>
+              <span data-i18n="recentSessionsTitle">Recent Completed Sessions</span>
+            </h3>
+            <div id="recent-sessions-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- VIEW 6: ELECTRONIC RECORDS ARCHIVE -->
+      <!-- ======================================================= -->
+      <main id="view-records" class="view-section hidden p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 view-enter">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-white" data-i18n="recordsTitle">Electronic Records</h2>
+            <p class="text-xs sm:text-sm text-slate-400" data-i18n="recordsSub">Archive of completed sessions with print & CSV export.</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <input type="text" id="records-search-input" oninput="renderRecordsArchive()" placeholder="Search records..." class="clinic-input px-4 py-2 text-sm" />
+            <button onclick="exportRecordsCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 text-xs font-bold transition cursor-pointer" data-i18n="exportCsvBtn">
+              ⬇ Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="records-archive-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- VIEW 7: ADMIN CONTROL PANEL (DUTY, PERMISSIONS, CLINIC) -->
+      <!-- ======================================================= -->
+      <main id="view-admin" class="view-section hidden p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 view-enter">
+
+        <!-- Open / Closed Clinic Toggle -->
+        <div class="glass-panel shining-border rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 text-xs font-bold mb-2">
+              🛡️ <span data-i18n="adminMasterBadge">ADMIN MASTER CONTROL</span>
+            </span>
+            <h2 class="text-2xl font-extrabold text-white" data-i18n="adminPanelTitle">Clinic & Staff Administration</h2>
+            <p class="text-xs sm:text-sm text-slate-400" data-i18n="adminPanelSub">Toggle Open/Closed status, monitor doctor duty & arrival/departure times, and manage staff accounts & permissions.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center gap-4 shrink-0">
+            <div>
+              <p class="text-xs font-bold text-slate-300" data-i18n="toggleClinicLabel">Clinic Status</p>
+              <p id="admin-clinic-state-desc" class="text-xs text-emerald-400 font-semibold">Patients can book</p>
+            </div>
+            <button onclick="toggleClinicOpenClosed()" id="admin-open-toggle-btn" class="px-5 py-2.5 rounded-xl font-extrabold text-xs transition cursor-pointer">
+              OPEN
+            </button>
+          </div>
+        </div>
+
+        <!-- Doctor Duty & Attendance Monitor -->
+        <div class="glass-panel shining-border rounded-3xl p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                <span>🩺</span>
+                <span data-i18n="dutyTrackerTitle">Doctor Duty & Attendance Monitor</span>
+              </h3>
+              <p class="text-xs text-slate-400" data-i18n="dutyTrackerSub">See which doctors are On Duty or Off Duty, when they came, and when they left.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                ● <span id="on-duty-count">0</span> <span data-i18n="onDutyLabel">On Duty</span>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300">
+                ○ <span id="off-duty-count">0</span> <span data-i18n="offDutyLabel">Off Duty</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="admin-doctor-duty-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <div class="pt-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-violet-300 mb-2.5" data-i18n="dutyHistoryTitle">Arrival (Came) & Departure (Left) Log</h4>
+            <div class="overflow-x-auto rounded-2xl border border-white/10 bg-black/35">
+              <table class="w-full text-xs text-start">
+                <thead class="bg-white/5 text-slate-400 border-b border-white/10">
+                  <tr>
+                    <th class="px-4 py-2.5 text-start" data-i18n="thDoctorName">Doctor</th>
+                    <th class="px-4 py-2.5 text-start" data-i18n="thCameTime">Came</th>
+                    <th class="px-4 py-2.5 text-start" data-i18n="thLeftTime">Left</th>
+                    <th class="px-4 py-2.5 text-start" data-i18n="thShiftStatus">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="doctor-duty-history-body" class="divide-y divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create Staff & Manage Permissions -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <span>➕</span>
+              <span data-i18n="createStaffTitle">Create Staff Account</span>
+            </h3>
+            <form onsubmit="createNewStaffAccount(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="staffFullNameLabel">Full Name</label>
+                <input type="text" id="new-staff-name" required placeholder="e.g. Dr. Dana Omar" class="clinic-input w-full px-3.5 py-2.5 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="staffRoleTitleLabel">Role</label>
+                  <select id="new-staff-role" class="clinic-input w-full px-3 py-2.5 text-sm">
+                    <option value="Doctor">Doctor</option>
+                    <option value="Nurse">Nurse</option>
+                    <option value="Receptionist">Receptionist</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="staffUsernameLabel">Username</label>
+                  <input type="text" id="new-staff-username" required placeholder="dr_dana" class="clinic-input w-full px-3.5 py-2.5 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="staffPasswordLabel">Password</label>
+                <input type="text" id="new-staff-password" required placeholder="dana@123" class="clinic-input w-full px-3.5 py-2.5 text-sm" />
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-black/35 border border-white/10 space-y-2">
+                <p class="text-xs font-bold text-violet-300 mb-1" data-i18n="assignPermsTitle">Allowed Permissions:</p>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="perm-dashboard" checked class="accent-violet-400 rounded" />
+                  <span>Dashboard</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="perm-appointments" checked class="accent-violet-400 rounded" />
+                  <span>Doctor Queue (Accept / Reject)</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="perm-patients" checked class="accent-violet-400 rounded" />
+                  <span>Patients & Reservations</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="perm-sessions" checked class="accent-violet-400 rounded" />
+                  <span>Staff & Sessions</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="perm-records" checked class="accent-violet-400 rounded" />
+                  <span>Electronic Records</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-emerald-300 font-semibold cursor-pointer">
+                  <input type="checkbox" id="perm-whatsapp" class="accent-emerald-400 rounded" />
+                  <span>WhatsApp SMS Background Menu</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn-neon-primary w-full py-3 rounded-2xl text-sm cursor-pointer" data-i18n="createStaffBtn">
+                Create Account & Grant Access
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                <span>🔐</span>
+                <span data-i18n="manageStaffPermsTitle">Staff Accounts & Permissions</span>
+              </h3>
+              <button onclick="resetDemoSystem()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 text-xs font-bold transition cursor-pointer" data-i18n="resetDemoBtn">
+                Reset Data
+              </button>
+            </div>
+            <p class="text-xs text-slate-400" data-i18n="manageStaffPermsSub">Toggle permissions for any staff member in real time.</p>
+            <div id="admin-staff-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. STAFF & ADMIN LOGIN MODAL -->
+  <!-- ========================================================= -->
+  <div id="login-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel shining-border rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 relative view-enter">
+      <button onclick="closeLoginModal()" class="absolute top-5 ltr:right-5 rtl:left-5 w-8 h-8 rounded-full bg-white/10 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">✕</butto
+...
